@@ -62,5 +62,35 @@ class NamespaceClassesTest(unittest.TestCase):
         self.assertIn("#_logo-grad{stop-color:#f00}", root[0].text)
 
 
+class CopyRootAttrsTest(unittest.TestCase):
+    def test_presentation_attrs_survive(self):
+        root = parse(
+            f'<svg xmlns="{SVG}" viewBox="0 0 24 24" fill="currentColor"'
+            ' fill-rule="evenodd" clip-rule="evenodd" opacity=".9">'
+            '<path d="M0 0h24v24H0z"/></svg>'
+        )
+        symbol = ET.Element(f"{{{SVG}}}symbol")
+        builder.copy_root_attrs(root, symbol, "test.svg")
+        self.assertEqual(symbol.get("fill"), "currentColor")
+        self.assertEqual(symbol.get("fill-rule"), "evenodd")
+        self.assertEqual(symbol.get("clip-rule"), "evenodd")
+        self.assertEqual(symbol.get("opacity"), ".9")
+
+    def test_unknown_attr_warns_instead_of_vanishing(self):
+        import contextlib
+        import io
+
+        root = parse(
+            f'<svg xmlns="{SVG}" viewBox="0 0 24 24" frobnicate="yes">'
+            '<path d="M0 0h24v24H0z"/></svg>'
+        )
+        symbol = ET.Element(f"{{{SVG}}}symbol")
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            builder.copy_root_attrs(root, symbol, "test.svg")
+        self.assertIn("frobnicate", stderr.getvalue())
+        self.assertIsNone(symbol.get("frobnicate"))
+
+
 if __name__ == "__main__":
     unittest.main()

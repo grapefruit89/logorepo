@@ -363,6 +363,72 @@ def namespace_classes(root, symbol_id, id_mapping=None):
                 )
 
 
+# Presentation attributes that may sit on a source <svg> root and must
+# survive onto the <symbol>, or the logo renders differently in the
+# sprite than standalone (hermes lost fill-rule="evenodd" this way).
+ROOT_ATTRS = (
+    "preserveAspectRatio",
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "stroke",
+    "stroke-width",
+    "stroke-opacity",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "clip-rule",
+    "clip-path",
+    "mask",
+    "filter",
+    "color",
+    "opacity",
+    "style",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "text-anchor",
+)
+
+# Root attributes that are meaningless on a <symbol> and are dropped
+# silently. Anything else unknown is reported instead of swallowed.
+ROOT_ATTRS_DROPPED = {
+    "id",
+    "x",
+    "y",
+    "width",
+    "height",
+    "viewBox",
+    "version",
+    "data-name",
+}
+
+
+def copy_root_attrs(root, symbol, filename):
+    for attribute in ROOT_ATTRS:
+        value = root.get(attribute)
+        if value is not None:
+            symbol.set(attribute, value)
+
+    for attribute in root.attrib:
+        name = local_name(attribute)
+        if (
+            name in ROOT_ATTRS
+            or name in ROOT_ATTRS_DROPPED
+            or name.startswith("data-")
+            or attribute.startswith("{http://www.w3.org/XML/1998/namespace}")
+            or attribute.startswith("{http://www.w3.org/2000/xmlns/}")
+        ):
+            continue
+        print(
+            f"Warnung: {filename}: Root-Attribut {name!r} wird nicht "
+            "auf das <symbol> übernommen",
+            file=sys.stderr,
+        )
+
+
 def build_symbol(path):
     symbol_id = make_id(path.name)
 
@@ -410,16 +476,7 @@ def build_symbol(path):
         },
     )
 
-    for attribute in (
-        "preserveAspectRatio",
-        "fill",
-        "stroke",
-        "stroke-width",
-    ):
-        value = root.get(attribute)
-
-        if value is not None:
-            symbol.set(attribute, value)
+    copy_root_attrs(root, symbol, path.name)
 
     for child in list(root):
         root.remove(child)
