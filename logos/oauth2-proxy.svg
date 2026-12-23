@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="9.1 9.9 339.9 339.9">
+<svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 512 512"><g transform="translate(-13.707561 -14.912621) scale(1.506325)">
   <defs>
     <style>
       .cls-1{fill:#06ed94}
@@ -9,4 +9,4 @@
   <path d="M305 168v-34l-54-46-42 2 51 42H53v38z" class="cls-1"/>
   <path fill="#1957ba" d="m149 262 5-19-40-34-36 6z"/>
   <path fill="#6ca8ff" d="M53 184v34l54 46 42-2-51-42h207v-38z"/>
-</svg>
+</g></svg>

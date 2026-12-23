@@ -2,12 +2,18 @@
 
 from pathlib import Path
 from xml.etree import ElementTree as ET
+import json
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGOS = ROOT / "logos"
 OUTPUT = ROOT / "icons.svg"
+METADATA = ROOT / "logos.json"
+
+# Keys allowed per logo in logos.json. Unknown ids/keys are a build
+# error so typos cannot silently do nothing.
+METADATA_KEYS = {"scale", "background"}
 
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
@@ -16,7 +22,6 @@ ET.register_namespace("", SVG_NS)
 
 URL_REF_RE = re.compile(r"url\(#([^)]+)\)")
 HASH_REF_RE = re.compile(r"^#(.+)$")
-_LENGTH_RE = re.compile(r"^(\d+(?:\.\d+)?|\.\d+)(px|pt)?$")
 PAINT_TAGS = {
     "linearGradient",
     "radialGradient",
@@ -30,14 +35,6 @@ PAINT_TAGS = {
 
 def local_name(tag):
     return tag.rsplit("}", 1)[-1]
-
-
-def parse_length(value):
-    """Return the numeric portion of an absolute SVG length, or None."""
-    if not value:
-        return None
-    match = _LENGTH_RE.fullmatch(value.strip())
-    return match.group(1) if match else None
 
 
 def make_id(filename):
@@ -524,7 +521,35 @@ def copy_root_attrs(root, symbol, filename):
         )
 
 
-def build_symbol(path):
+def load_metadata(symbol_ids):
+    if not METADATA.exists():
+        return {}
+
+    data = json.loads(METADATA.read_text(encoding="utf-8"))
+    metadata = {}
+
+    for symbol_id, entry in data.items():
+        if symbol_id.startswith("_"):
+            continue
+        if symbol_id not in symbol_ids:
+            raise ValueError(
+                f"logos.json: unbekannte Logo-ID {symbol_id!r} "
+                "(keine passende Datei in logos/)"
+            )
+        if not isinstance(entry, dict):
+            raise ValueError(f"logos.json: {symbol_id!r} muss ein Objekt sein")
+        unknown = set(entry) - METADATA_KEYS
+        if unknown:
+            raise ValueError(
+                f"logos.json: {symbol_id!r} hat unbekannte Schlüssel "
+                f"{sorted(unknown)} (erlaubt: {sorted(METADATA_KEYS)})"
+            )
+        metadata[symbol_id] = entry
+
+    return metadata
+
+
+def build_symbol(path, metadata=None):
     symbol_id = make_id(path.name)
 
     if not symbol_id:
@@ -537,16 +562,16 @@ def build_symbol(path):
 
     viewbox = root.get("viewBox")
 
-    if not viewbox:
-        w = parse_length(root.get("width"))
-        h = parse_length(root.get("height"))
-
-        if w and h:
-            viewbox = f"0 0 {w} {h}"
-        else:
-            raise ValueError(
-                f"{path.name}: kein nutzbarer viewBox und keine absoluten width/height"
-            )
+    # Canonical canvas for every logo. Without a viewBox an SVG does
+    # not scale (1 unit = 1 px: clipped or tiny in the corner), and
+    # mixed viewBoxes make variants and optical sizing uncomputable.
+    # tools/normalize-logo.py maps any source onto the canvas.
+    if viewbox != "0 0 512 512":
+        raise ValueError(
+            f"{path.name}: viewBox muss '0 0 512 512' sein "
+            f"(ist: {viewbox!r}). Bitte normalisieren: "
+            f"python3 tools/normalize-logo.py logos/{path.name}"
+        )
 
     modernize_xlink(root)
     expand_use_elements(root)
@@ -574,9 +599,36 @@ def build_symbol(path):
 
     copy_root_attrs(root, symbol, path.name)
 
-    for child in list(root):
+    children = list(root)
+    for child in children:
         root.remove(child)
-        symbol.append(child)
+
+    # Optical size correction (#6): a few logos carry so much built-in
+    # air that they look smaller than the rest in a grid. logos.json
+    # holds the measured correction factor for those exceptions;
+    # everyone else stays at scale 1 (padding is the consumer's job).
+    scale = (metadata or {}).get("scale", 1)
+    if scale != 1:
+        if not isinstance(scale, (int, float)) or not 0.5 <= scale <= 2:
+            raise ValueError(
+                f"logos.json: scale für {symbol_id!r} muss zwischen "
+                f"0.5 und 2 liegen (ist: {scale!r})"
+            )
+        wrapper = ET.Element(
+            f"{{{SVG_NS}}}g",
+            {
+                "transform": (
+                    f"translate(256 256) scale({scale}) "
+                    "translate(-256 -256)"
+                )
+            },
+        )
+        for child in children:
+            wrapper.append(child)
+        symbol.append(wrapper)
+    else:
+        for child in children:
+            symbol.append(child)
 
     return symbol
 
@@ -604,7 +656,7 @@ PREVIEW_GAP = 28
 PREVIEW_PAD = 28
 
 
-def add_preview_sheet(sprite, symbol_ids):
+def add_preview_sheet(sprite, symbol_ids, metadata=None):
     """Make the sprite visible when opened as a file.
 
     <symbol> is only a definition. Without <use>, a browser/editor shows
@@ -649,6 +701,18 @@ def add_preview_sheet(sprite, symbol_ids):
         x = PREVIEW_PAD + col * (PREVIEW_CELL + PREVIEW_GAP)
         y = PREVIEW_PAD + row * (PREVIEW_CELL + PREVIEW_LABEL + PREVIEW_GAP)
 
+        # White logos (karakeep, victoriametrics-light) need a dark
+        # tile or they are invisible in the preview; logos.json says
+        # which background each exception needs.
+        background = (metadata or {}).get(symbol_id, {}).get(
+            "background", "#fff"
+        )
+        if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", background):
+            raise ValueError(
+                f"logos.json: background für {symbol_id!r} muss eine "
+                f"Hex-Farbe sein (ist: {background!r})"
+            )
+
         tile = ET.Element(
             f"{{{SVG_NS}}}rect",
             {
@@ -657,7 +721,7 @@ def add_preview_sheet(sprite, symbol_ids):
                 "width": str(PREVIEW_CELL),
                 "height": str(PREVIEW_CELL),
                 "rx": "16",
-                "fill": "#fff",
+                "fill": background,
                 "stroke": "#e5e7eb",
             },
         )
@@ -709,11 +773,25 @@ def build():
 
     validate_filenames(files)
 
+    metadata = load_metadata({make_id(path.name) for path in files})
+
     used_ids = []
     symbols = []
 
     for path in files:
-        symbol = build_symbol(path)
+        # Size budget (#8): warn instead of silently growing. Known
+        # exceptions: hermes/prowlarr (dense paths; naive coordinate
+        # rounding corrupts packed arc flags, so they stay as-is) and
+        # maintainerr (embedded raster, already shrunk 68 -> 8 KB).
+        size = path.stat().st_size
+        if size > 8192:
+            print(
+                f"Warnung: {path.name} ist {size // 1024} KB groß "
+                "(Budget: 8 KB pro Logo)",
+                file=sys.stderr,
+            )
+
+        symbol = build_symbol(path, metadata.get(make_id(path.name)))
         symbol_id = symbol.get("id")
 
         if symbol_id in used_ids:
@@ -734,7 +812,7 @@ def build():
     for symbol in symbols:
         sprite.append(symbol)
 
-    add_preview_sheet(sprite, used_ids)
+    add_preview_sheet(sprite, used_ids, metadata)
 
     indent(sprite)
 
