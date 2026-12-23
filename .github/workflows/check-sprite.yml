@@ -1,0 +1,42 @@
+name: Check SVG Sprite
+
+# PRs get validated before merge instead of only failing on main.
+# This workflow never commits: contents is read-only.
+on:
+  pull_request:
+    paths:
+      - "logos/**/*.svg"
+      - "tools/build-sprite.py"
+      - "tests/**"
+      - "icons.svg"
+      - ".github/workflows/check-sprite.yml"
+      - ".github/workflows/build-sprite.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-sprite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-sprite:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run builder tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build sprite (validation included)
+        run: python3 tools/build-sprite.py
+
+      - name: Sprite must be up to date
+        run: |
+          if ! git diff --exit-code icons.svg; then
+            echo "::error::icons.svg ist nicht aktuell. Bitte lokal 'python3 tools/build-sprite.py' ausführen und das Ergebnis mitcommitten."
+            exit 1
+          fi
+          echo "✓ icons.svg ist aktuell."

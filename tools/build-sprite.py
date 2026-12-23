@@ -75,6 +75,98 @@ def validate_filenames(files):
     )
 
 
+FORBIDDEN_TAGS = {
+    "script",
+    "foreignobject",
+    "iframe",
+    "object",
+    "embed",
+    "form",
+    "input",
+    "audio",
+    "video",
+    "handler",
+}
+
+# url(...) references inside attributes/styles; only #fragment targets
+# are allowed into the sprite.
+URL_VALUE_RE = re.compile(r"url\(\s*['\"]?([^)'\"]+)['\"]?\s*\)")
+
+
+def validate_content(root, filename, raw_text=""):
+    """Reject active/external content before it reaches the sprite.
+
+    Logos come from third-party sources. Inlined into a page, a
+    <script>, an on* handler or a javascript: URL would be XSS, and an
+    external href would turn every consumer into a tracker/offline
+    break. Embedded raster images are allowed but reported, because
+    they silently bloat the sprite (maintainerr: 68 KB PNG).
+    """
+    if "<!DOCTYPE" in raw_text or "<!ENTITY" in raw_text:
+        raise ValueError(
+            f"{filename}: DOCTYPE/ENTITY ist nicht erlaubt "
+            "(Entity-Expansion / externe Entities)"
+        )
+
+    for element in root.iter():
+        tag = local_name(element.tag).lower()
+
+        if tag in FORBIDDEN_TAGS:
+            raise ValueError(
+                f"{filename}: <{tag}> ist in Logos nicht erlaubt"
+            )
+
+        for name, value in element.attrib.items():
+            attr = local_name(name).lower()
+            stripped = value.strip()
+
+            if attr.startswith("on") and len(attr) > 2:
+                raise ValueError(
+                    f"{filename}: Event-Handler {attr!r} ist nicht erlaubt"
+                )
+
+            if attr == "href":
+                if stripped.startswith("#"):
+                    pass
+                elif stripped.lower().startswith("data:image/"):
+                    print(
+                        f"Warnung: {filename}: eingebettetes Rasterbild "
+                        f"({len(stripped) // 1024} KB data:-URL) im Logo",
+                        file=sys.stderr,
+                    )
+                else:
+                    raise ValueError(
+                        f"{filename}: externe Referenz {stripped[:60]!r} "
+                        "ist nicht erlaubt (nur #fragment)"
+                    )
+
+            for target in URL_VALUE_RE.findall(value):
+                if not target.strip().startswith("#"):
+                    raise ValueError(
+                        f"{filename}: externe url()-Referenz "
+                        f"{target.strip()[:60]!r} ist nicht erlaubt"
+                    )
+
+            if "javascript:" in value.lower().replace(" ", ""):
+                raise ValueError(
+                    f"{filename}: javascript:-URL ist nicht erlaubt"
+                )
+
+        if tag == "style" and element.text:
+            css = element.text
+            for target in URL_VALUE_RE.findall(css):
+                if not target.strip().startswith("#"):
+                    raise ValueError(
+                        f"{filename}: externe url()-Referenz im <style> "
+                        f"{target.strip()[:60]!r} ist nicht erlaubt"
+                    )
+            lowered = css.lower().replace(" ", "")
+            if "javascript:" in lowered or "expression(" in lowered:
+                raise ValueError(
+                    f"{filename}: aktives CSS im <style> ist nicht erlaubt"
+                )
+
+
 def load_svg(path):
     try:
         tree = ET.parse(path)
@@ -221,9 +313,12 @@ def expand_use_elements(root):
                     continue
 
                 if name == "transform":
+                    # Transform lists apply outermost first: the <use>
+                    # transform wraps the target's own transform.
+                    # Reversed, nixos (matrix + rotate uses) tore apart.
                     replacement.set(
                         "transform",
-                        combine_transform(replacement.get("transform"), value),
+                        combine_transform(value, replacement.get("transform")),
                     )
                     continue
 
@@ -256,6 +351,11 @@ def drop_unused_defs(root):
             continue
 
         for child in list(defs):
+            # <style> has no id but styles the whole logo (oauth2-proxy
+            # keeps its .cls-1 rule inside <defs>); dropping it would
+            # silently unstyle the logo.
+            if local_name(child.tag) == "style":
+                continue
             child_id = child.get("id")
             if child_id and child_id in used:
                 continue
@@ -302,6 +402,127 @@ def namespace_internal_ids(root, symbol_id):
 
     drop_unused_defs(root)
 
+    return mapping
+
+
+def namespace_classes(root, symbol_id, id_mapping=None):
+    """Prefix CSS class names (and #id selectors in <style>) per logo.
+
+    Source files bring generic classes like .st0/.st1/.cls-1. Without a
+    prefix, two logos using the same class with different declarations
+    would restyle each other in the combined sprite, and the classes
+    would leak into any page that inlines the sprite.
+    """
+    classes = set()
+
+    for element in root.iter():
+        value = element.get("class")
+        if value:
+            classes.update(value.split())
+
+    mapping = {name: f"_{symbol_id}-{name}" for name in classes}
+
+    if mapping:
+        for element in root.iter():
+            value = element.get("class")
+            if value:
+                element.set(
+                    "class",
+                    " ".join(mapping.get(name, name) for name in value.split()),
+                )
+
+    # Rewrite selectors inside <style>: .old-class and #old-id.
+    # The lookahead keeps longer names that merely start with the old
+    # name (e.g. .st01 when renaming .st0) untouched.
+    selector_map = {}
+    for old, new in mapping.items():
+        selector_map[f".{old}"] = f".{new}"
+    for old, new in (id_mapping or {}).items():
+        selector_map[f"#{old}"] = f"#{new}"
+
+    if selector_map:
+        pattern = re.compile(
+            "("
+            + "|".join(
+                re.escape(old)
+                for old in sorted(selector_map, key=len, reverse=True)
+            )
+            + r")(?![A-Za-z0-9_-])"
+        )
+
+        for element in root.iter():
+            if local_name(element.tag) == "style" and element.text:
+                element.text = pattern.sub(
+                    lambda match: selector_map[match.group(1)],
+                    element.text,
+                )
+
+
+# Presentation attributes that may sit on a source <svg> root and must
+# survive onto the <symbol>, or the logo renders differently in the
+# sprite than standalone (hermes lost fill-rule="evenodd" this way).
+ROOT_ATTRS = (
+    "preserveAspectRatio",
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "stroke",
+    "stroke-width",
+    "stroke-opacity",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "clip-rule",
+    "clip-path",
+    "mask",
+    "filter",
+    "color",
+    "opacity",
+    "style",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "text-anchor",
+)
+
+# Root attributes that are meaningless on a <symbol> and are dropped
+# silently. Anything else unknown is reported instead of swallowed.
+ROOT_ATTRS_DROPPED = {
+    "id",
+    "x",
+    "y",
+    "width",
+    "height",
+    "viewBox",
+    "version",
+    "data-name",
+}
+
+
+def copy_root_attrs(root, symbol, filename):
+    for attribute in ROOT_ATTRS:
+        value = root.get(attribute)
+        if value is not None:
+            symbol.set(attribute, value)
+
+    for attribute in root.attrib:
+        name = local_name(attribute)
+        if (
+            name in ROOT_ATTRS
+            or name in ROOT_ATTRS_DROPPED
+            or name.startswith("data-")
+            or attribute.startswith("{http://www.w3.org/XML/1998/namespace}")
+            or attribute.startswith("{http://www.w3.org/2000/xmlns/}")
+        ):
+            continue
+        print(
+            f"Warnung: {filename}: Root-Attribut {name!r} wird nicht "
+            "auf das <symbol> übernommen",
+            file=sys.stderr,
+        )
+
 
 def build_symbol(path):
     symbol_id = make_id(path.name)
@@ -312,6 +533,7 @@ def build_symbol(path):
         )
 
     root = load_svg(path)
+    validate_content(root, path.name, path.read_text(encoding="utf-8", errors="replace"))
 
     viewbox = root.get("viewBox")
 
@@ -329,7 +551,8 @@ def build_symbol(path):
     modernize_xlink(root)
     expand_use_elements(root)
     drop_unused_defs(root)
-    namespace_internal_ids(root, symbol_id)
+    id_mapping = namespace_internal_ids(root, symbol_id)
+    namespace_classes(root, symbol_id, id_mapping)
 
     leftover_uses = [
         element
@@ -349,16 +572,7 @@ def build_symbol(path):
         },
     )
 
-    for attribute in (
-        "preserveAspectRatio",
-        "fill",
-        "stroke",
-        "stroke-width",
-    ):
-        value = root.get(attribute)
-
-        if value is not None:
-            symbol.set(attribute, value)
+    copy_root_attrs(root, symbol, path.name)
 
     for child in list(root):
         root.remove(child)
