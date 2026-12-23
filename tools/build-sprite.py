@@ -755,6 +755,60 @@ def add_preview_sheet(sprite, symbol_ids, metadata=None):
     sprite.append(preview)
 
 
+# Variant presentation (#9): logo on a shape, generated per logo.
+# The variant symbol references the base symbol via <use> instead of
+# copying its content, so each variant costs a few hundred bytes
+# regardless of logo size. Padding is the inset fraction per side.
+VARIANTS = {
+    "circle": {"padding": 0.18},
+    "tile": {"padding": 0.14},
+}
+
+
+def make_variant(symbol_id, kind, metadata=None):
+    metadata = metadata or {}
+    padding = metadata.get("padding", VARIANTS[kind]["padding"])
+    background = metadata.get("background", "#ffffff")
+    inset = round(512 * padding, 2)
+    size = round(512 - 2 * inset, 2)
+
+    symbol = ET.Element(
+        f"{{{SVG_NS}}}symbol",
+        {"id": f"{symbol_id}--{kind}", "viewBox": "0 0 512 512"},
+    )
+
+    if kind == "circle":
+        shape = ET.Element(
+            f"{{{SVG_NS}}}circle",
+            {"cx": "256", "cy": "256", "r": "256", "fill": background},
+        )
+    else:
+        shape = ET.Element(
+            f"{{{SVG_NS}}}rect",
+            {
+                "width": "512",
+                "height": "512",
+                "rx": "112",
+                "fill": background,
+            },
+        )
+    symbol.append(shape)
+
+    symbol.append(
+        ET.Element(
+            f"{{{SVG_NS}}}use",
+            {
+                "href": f"#{symbol_id}",
+                "x": str(inset),
+                "y": str(inset),
+                "width": str(size),
+                "height": str(size),
+            },
+        )
+    )
+    return symbol
+
+
 def build():
     if not LOGOS.exists():
         raise SystemExit(
@@ -802,15 +856,30 @@ def build():
         used_ids.append(symbol_id)
         symbols.append(symbol)
 
+    variant_ids = []
+    variants = []
+
+    for symbol_id in used_ids:
+        for kind in VARIANTS:
+            variant = make_variant(
+                symbol_id, kind, metadata.get(symbol_id)
+            )
+            variant_ids.append(variant.get("id"))
+            variants.append(variant)
+
     sprite = ET.Element(
         f"{{{SVG_NS}}}svg",
         {
             "data-icons": " ".join(used_ids),
+            "data-variants": " ".join(variant_ids),
         },
     )
 
     for symbol in symbols:
         sprite.append(symbol)
+
+    for variant in variants:
+        sprite.append(variant)
 
     add_preview_sheet(sprite, used_ids, metadata)
 
@@ -834,7 +903,7 @@ def build():
     print(f"  Quelle : {LOGOS}")
     print(f"  Ausgabe: {OUTPUT}")
     print()
-    print(f"  {len(files)} öffentliche IDs:")
+    print(f"  {len(files)} öffentliche IDs (+ {len(variant_ids)} Varianten):")
 
     for symbol_id in used_ids:
         print(f"    #{symbol_id}")

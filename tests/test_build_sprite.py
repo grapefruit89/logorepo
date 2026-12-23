@@ -254,5 +254,24 @@ class MetadataTest(unittest.TestCase):
             )
 
 
+class VariantTest(unittest.TestCase):
+    def test_circle_variant_references_base(self):
+        symbol = builder.make_variant("jellyfin", "circle")
+        self.assertEqual(symbol.get("id"), "jellyfin--circle")
+        self.assertEqual(symbol.get("viewBox"), "0 0 512 512")
+        circle = symbol.find(f"{{{SVG}}}circle")
+        self.assertEqual(circle.get("r"), "256")
+        use = symbol.find(f"{{{SVG}}}use")
+        self.assertEqual(use.get("href"), "#jellyfin")
+
+    def test_tile_variant_uses_metadata_background(self):
+        symbol = builder.make_variant(
+            "karakeep", "tile", {"background": "#111827"}
+        )
+        rect = symbol.find(f"{{{SVG}}}rect")
+        self.assertEqual(rect.get("fill"), "#111827")
+        self.assertEqual(rect.get("rx"), "112")
+
+
 if __name__ == "__main__":
     unittest.main()
