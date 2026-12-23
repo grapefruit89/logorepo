@@ -779,6 +779,18 @@ def build():
     symbols = []
 
     for path in files:
+        # Size budget (#8): warn instead of silently growing. Known
+        # exceptions: hermes/prowlarr (dense paths; naive coordinate
+        # rounding corrupts packed arc flags, so they stay as-is) and
+        # maintainerr (embedded raster, already shrunk 68 -> 8 KB).
+        size = path.stat().st_size
+        if size > 8192:
+            print(
+                f"Warnung: {path.name} ist {size // 1024} KB groß "
+                "(Budget: 8 KB pro Logo)",
+                file=sys.stderr,
+            )
+
         symbol = build_symbol(path, metadata.get(make_id(path.name)))
         symbol_id = symbol.get("id")
 
