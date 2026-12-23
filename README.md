@@ -86,7 +86,8 @@ logorepo/
 ├── manifest.json           # generated machine-readable index
 └── .github/
     └── workflows/
-        └── build-sprite.yml
+        ├── build-sprite.yml    # rebuild + commit artifacts on main
+        └── check-sprite.yml    # PR check: artifacts must be current
 ```
 
 The repository intentionally keeps the structure shallow.
@@ -410,7 +411,8 @@ Exceptions only; the default for every logo is "no entry". Supported keys:
 ```json
 {
   "feishin":  { "scale": 1.306, "background": "#ffffff" },
-  "karakeep": { "background": "#111827", "variants": false },
+  "karakeep": { "background": "#111827" },
+  "pocket-id": { "variants": false },
   "cloudflare": { "padding": 0.08 }
 }
 ```
@@ -475,18 +477,19 @@ Therefore an experimental SVG cannot accidentally appear in the production sprit
 
 # Automated Build
 
-The repository contains a GitHub Actions workflow:
+The repository contains two GitHub Actions workflows:
 
 ```text
-.github/workflows/build-sprite.yml
+.github/workflows/build-sprite.yml   # rebuild + commit on main
+.github/workflows/check-sprite.yml   # PR check
 ```
 
-The workflow automatically rebuilds the sprite when relevant source files change.
-
-The workflow watches:
+`build-sprite.yml` automatically rebuilds the sprite when relevant
+source files change. It watches:
 
 ```text
 logos/**/*.svg
+logos.json
 tools/build-sprite.py
 ```
 
@@ -503,20 +506,26 @@ GitHub Actions
     ↓
 build-sprite.py
     ↓
-icons.svg
+icons.svg + preview.svg + manifest.json
 ```
 
-The workflow then checks whether the generated sprite actually changed.
+The workflow then checks whether the generated artifacts actually changed.
 
 If nothing changed, no commit is created.
 
-If the sprite changed, GitHub Actions commits the updated:
+If they changed, GitHub Actions commits the updated:
 
 ```text
 icons.svg
+preview.svg
+manifest.json
 ```
 
-and pushes it back to `main`.
+and pushes them back to `main`.
+
+`check-sprite.yml` runs the same build in pull requests and fails when
+the committed artifacts are not current, so a stale sprite is caught
+before merge instead of after.
 
 ---
 
@@ -568,15 +577,17 @@ For example:
 logos/plex.svg
 ```
 
-Then commit and push:
+Then commit and push the logo together with the regenerated artifacts
+(the PR check fails if they are stale):
 
 ```bash
-git add logos/plex.svg
+git add logos/plex.svg icons.svg preview.svg manifest.json
 git commit -m "add plex logo"
 git push
 ```
 
-GitHub Actions automatically rebuilds the sprite.
+On `main`, GitHub Actions also rebuilds the artifacts automatically
+and commits any difference.
 
 The resulting symbol will be:
 
@@ -612,6 +623,8 @@ After pushing the change, the automated build regenerates:
 
 ```text
 icons.svg
+preview.svg
+manifest.json
 ```
 
 The public ID remains:

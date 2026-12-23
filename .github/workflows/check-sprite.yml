@@ -6,9 +6,12 @@ on:
   pull_request:
     paths:
       - "logos/**/*.svg"
+      - "logos.json"
       - "tools/build-sprite.py"
       - "tests/**"
       - "icons.svg"
+      - "preview.svg"
+      - "manifest.json"
       - ".github/workflows/check-sprite.yml"
       - ".github/workflows/build-sprite.yml"
 
@@ -35,8 +38,8 @@ jobs:
 
       - name: Sprite must be up to date
         run: |
-          if ! git diff --exit-code icons.svg; then
-            echo "::error::icons.svg ist nicht aktuell. Bitte lokal 'python3 tools/build-sprite.py' ausführen und das Ergebnis mitcommitten."
+          if ! git diff --exit-code icons.svg preview.svg manifest.json; then
+            echo "::error::Artefakte (icons.svg, preview.svg, manifest.json) sind nicht aktuell. Bitte lokal 'python3 tools/build-sprite.py' ausführen und das Ergebnis mitcommitten."
             exit 1
           fi
-          echo "✓ icons.svg ist aktuell."
+          echo "✓ Artefakte sind aktuell."
