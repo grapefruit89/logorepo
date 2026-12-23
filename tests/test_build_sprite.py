@@ -92,5 +92,68 @@ class CopyRootAttrsTest(unittest.TestCase):
         self.assertIsNone(symbol.get("frobnicate"))
 
 
+class ValidateContentTest(unittest.TestCase):
+    def check(self, markup, raw=""):
+        builder.validate_content(parse(markup), "test.svg", raw)
+
+    def test_clean_logo_passes(self):
+        self.check(
+            f'<svg xmlns="{SVG}" viewBox="0 0 10 10">'
+            '<defs><linearGradient id="g"/></defs>'
+            '<path fill="url(#g)" d="M0 0h10v10H0z"/>'
+            '<use href="#g"/></svg>'
+        )
+
+    def test_script_rejected(self):
+        with self.assertRaises(ValueError):
+            self.check(
+                f'<svg xmlns="{SVG}" viewBox="0 0 10 10">'
+                "<script>alert(1)</script></svg>"
+            )
+
+    def test_event_handler_rejected(self):
+        with self.assertRaises(ValueError):
+            self.check(
+                f'<svg xmlns="{SVG}" viewBox="0 0 10 10">'
+                '<path onclick="alert(1)" d="M0 0h10v10H0z"/></svg>'
+            )
+
+    def test_foreign_object_rejected(self):
+        with self.assertRaises(ValueError):
+            self.check(
+                f'<svg xmlns="{SVG}" viewBox="0 0 10 10">'
+                "<foreignObject><body/></foreignObject></svg>"
+            )
+
+    def test_external_href_rejected(self):
+        with self.assertRaises(ValueError):
+            self.check(
+                f'<svg xmlns="{SVG}" viewBox="0 0 10 10">'
+                '<image href="https://example.com/x.png"/></svg>'
+            )
+
+    def test_external_css_url_rejected(self):
+        with self.assertRaises(ValueError):
+            self.check(
+                f'<svg xmlns="{SVG}" viewBox="0 0 10 10">'
+                "<style>.a{fill:url(https://example.com/x)}</style></svg>"
+            )
+
+    def test_javascript_url_rejected(self):
+        with self.assertRaises(ValueError):
+            self.check(
+                f'<svg xmlns="{SVG}" viewBox="0 0 10 10">'
+                '<a href="javascript:alert(1)">'
+                '<path d="M0 0h10v10H0z"/></a></svg>'
+            )
+
+    def test_doctype_rejected(self):
+        with self.assertRaises(ValueError):
+            self.check(
+                f'<svg xmlns="{SVG}" viewBox="0 0 10 10"/>',
+                raw='<!DOCTYPE svg [<!ENTITY x "y">]>',
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

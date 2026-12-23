@@ -75,6 +75,98 @@ def validate_filenames(files):
     )
 
 
+FORBIDDEN_TAGS = {
+    "script",
+    "foreignobject",
+    "iframe",
+    "object",
+    "embed",
+    "form",
+    "input",
+    "audio",
+    "video",
+    "handler",
+}
+
+# url(...) references inside attributes/styles; only #fragment targets
+# are allowed into the sprite.
+URL_VALUE_RE = re.compile(r"url\(\s*['\"]?([^)'\"]+)['\"]?\s*\)")
+
+
+def validate_content(root, filename, raw_text=""):
+    """Reject active/external content before it reaches the sprite.
+
+    Logos come from third-party sources. Inlined into a page, a
+    <script>, an on* handler or a javascript: URL would be XSS, and an
+    external href would turn every consumer into a tracker/offline
+    break. Embedded raster images are allowed but reported, because
+    they silently bloat the sprite (maintainerr: 68 KB PNG).
+    """
+    if "<!DOCTYPE" in raw_text or "<!ENTITY" in raw_text:
+        raise ValueError(
+            f"{filename}: DOCTYPE/ENTITY ist nicht erlaubt "
+            "(Entity-Expansion / externe Entities)"
+        )
+
+    for element in root.iter():
+        tag = local_name(element.tag).lower()
+
+        if tag in FORBIDDEN_TAGS:
+            raise ValueError(
+                f"{filename}: <{tag}> ist in Logos nicht erlaubt"
+            )
+
+        for name, value in element.attrib.items():
+            attr = local_name(name).lower()
+            stripped = value.strip()
+
+            if attr.startswith("on") and len(attr) > 2:
+                raise ValueError(
+                    f"{filename}: Event-Handler {attr!r} ist nicht erlaubt"
+                )
+
+            if attr == "href":
+                if stripped.startswith("#"):
+                    pass
+                elif stripped.lower().startswith("data:image/"):
+                    print(
+                        f"Warnung: {filename}: eingebettetes Rasterbild "
+                        f"({len(stripped) // 1024} KB data:-URL) im Logo",
+                        file=sys.stderr,
+                    )
+                else:
+                    raise ValueError(
+                        f"{filename}: externe Referenz {stripped[:60]!r} "
+                        "ist nicht erlaubt (nur #fragment)"
+                    )
+
+            for target in URL_VALUE_RE.findall(value):
+                if not target.strip().startswith("#"):
+                    raise ValueError(
+                        f"{filename}: externe url()-Referenz "
+                        f"{target.strip()[:60]!r} ist nicht erlaubt"
+                    )
+
+            if "javascript:" in value.lower().replace(" ", ""):
+                raise ValueError(
+                    f"{filename}: javascript:-URL ist nicht erlaubt"
+                )
+
+        if tag == "style" and element.text:
+            css = element.text
+            for target in URL_VALUE_RE.findall(css):
+                if not target.strip().startswith("#"):
+                    raise ValueError(
+                        f"{filename}: externe url()-Referenz im <style> "
+                        f"{target.strip()[:60]!r} ist nicht erlaubt"
+                    )
+            lowered = css.lower().replace(" ", "")
+            if "javascript:" in lowered or "expression(" in lowered:
+                raise ValueError(
+                    f"{filename}: aktives CSS im <style> ist nicht erlaubt"
+                )
+
+
 def load_svg(path):
     try:
         tree = ET.parse(path)
@@ -438,6 +530,7 @@ def build_symbol(path):
         )
 
     root = load_svg(path)
+    validate_content(root, path.name, path.read_text(encoding="utf-8", errors="replace"))
 
     viewbox = root.get("viewBox")
 
