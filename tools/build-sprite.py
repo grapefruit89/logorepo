@@ -256,6 +256,11 @@ def drop_unused_defs(root):
             continue
 
         for child in list(defs):
+            # <style> has no id but styles the whole logo (oauth2-proxy
+            # keeps its .cls-1 rule inside <defs>); dropping it would
+            # silently unstyle the logo.
+            if local_name(child.tag) == "style":
+                continue
             child_id = child.get("id")
             if child_id and child_id in used:
                 continue
@@ -302,6 +307,61 @@ def namespace_internal_ids(root, symbol_id):
 
     drop_unused_defs(root)
 
+    return mapping
+
+
+def namespace_classes(root, symbol_id, id_mapping=None):
+    """Prefix CSS class names (and #id selectors in <style>) per logo.
+
+    Source files bring generic classes like .st0/.st1/.cls-1. Without a
+    prefix, two logos using the same class with different declarations
+    would restyle each other in the combined sprite, and the classes
+    would leak into any page that inlines the sprite.
+    """
+    classes = set()
+
+    for element in root.iter():
+        value = element.get("class")
+        if value:
+            classes.update(value.split())
+
+    mapping = {name: f"_{symbol_id}-{name}" for name in classes}
+
+    if mapping:
+        for element in root.iter():
+            value = element.get("class")
+            if value:
+                element.set(
+                    "class",
+                    " ".join(mapping.get(name, name) for name in value.split()),
+                )
+
+    # Rewrite selectors inside <style>: .old-class and #old-id.
+    # The lookahead keeps longer names that merely start with the old
+    # name (e.g. .st01 when renaming .st0) untouched.
+    selector_map = {}
+    for old, new in mapping.items():
+        selector_map[f".{old}"] = f".{new}"
+    for old, new in (id_mapping or {}).items():
+        selector_map[f"#{old}"] = f"#{new}"
+
+    if selector_map:
+        pattern = re.compile(
+            "("
+            + "|".join(
+                re.escape(old)
+                for old in sorted(selector_map, key=len, reverse=True)
+            )
+            + r")(?![A-Za-z0-9_-])"
+        )
+
+        for element in root.iter():
+            if local_name(element.tag) == "style" and element.text:
+                element.text = pattern.sub(
+                    lambda match: selector_map[match.group(1)],
+                    element.text,
+                )
+
 
 def build_symbol(path):
     symbol_id = make_id(path.name)
@@ -329,7 +389,8 @@ def build_symbol(path):
     modernize_xlink(root)
     expand_use_elements(root)
     drop_unused_defs(root)
-    namespace_internal_ids(root, symbol_id)
+    id_mapping = namespace_internal_ids(root, symbol_id)
+    namespace_classes(root, symbol_id, id_mapping)
 
     leftover_uses = [
         element
