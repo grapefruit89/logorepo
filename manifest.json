@@ -4,9 +4,10 @@
   "logos": {
     "acme": {
       "file": "logos/acme.svg",
-      "bytes": 1846,
+      "bytes": 1898,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "acme--circle",
         "acme--tile"
@@ -14,9 +15,10 @@
     },
     "audiobookshelf": {
       "file": "logos/audiobookshelf.svg",
-      "bytes": 1180,
+      "bytes": 1232,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "audiobookshelf--circle",
         "audiobookshelf--tile"
@@ -24,9 +26,10 @@
     },
     "bentopdf": {
       "file": "logos/bentopdf.svg",
-      "bytes": 310,
+      "bytes": 362,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "bentopdf--circle",
         "bentopdf--tile"
@@ -34,9 +37,10 @@
     },
     "bitwarden": {
       "file": "logos/bitwarden.svg",
-      "bytes": 484,
+      "bytes": 536,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "bitwarden--circle",
         "bitwarden--tile"
@@ -44,9 +48,10 @@
     },
     "caddy": {
       "file": "logos/caddy.svg",
-      "bytes": 1705,
+      "bytes": 1757,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "caddy--circle",
         "caddy--tile"
@@ -54,9 +59,10 @@
     },
     "cloudflare": {
       "file": "logos/cloudflare.svg",
-      "bytes": 859,
+      "bytes": 911,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "cloudflare--circle",
         "cloudflare--tile"
@@ -64,9 +70,10 @@
     },
     "crowdsec": {
       "file": "logos/crowdsec.svg",
-      "bytes": 2828,
+      "bytes": 2880,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "crowdsec--circle",
         "crowdsec--tile"
@@ -74,9 +81,10 @@
     },
     "droppedneedle": {
       "file": "logos/droppedneedle.svg",
-      "bytes": 306,
+      "bytes": 358,
       "scale": 1,
       "background": "#ffffff",
+      "colorScheme": "fixed",
       "variants": [
         "droppedneedle--circle",
         "droppedneedle--tile"
@@ -84,9 +92,10 @@
     },
     "feishin": {
       "file": "logos/feishin.svg",
-      "bytes": 971,
+      "bytes": 1023,
       "scale": 1.306,
       "background": "#ffffff",
+      "colorScheme": "fixed",
       "variants": [
         "feishin--circle",
         "feishin--tile"
@@ -94,9 +103,10 @@
     },
     "gatus": {
       "file": "logos/gatus.svg",
-      "bytes": 635,
+      "bytes": 687,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "gatus--circle",
         "gatus--tile"
@@ -104,9 +114,10 @@
     },
     "hermes": {
       "file": "logos/hermes.svg",
-      "bytes": 19809,
+      "bytes": 19853,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "hermes--circle",
         "hermes--tile"
@@ -114,9 +125,10 @@
     },
     "home-assistant": {
       "file": "logos/home-assistant.svg",
-      "bytes": 505,
+      "bytes": 557,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "home-assistant--circle",
         "home-assistant--tile"
@@ -124,9 +136,10 @@
     },
     "homepage": {
       "file": "logos/homepage.svg",
-      "bytes": 907,
+      "bytes": 959,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "homepage--circle",
         "homepage--tile"
@@ -134,9 +147,10 @@
     },
     "jellyfin": {
       "file": "logos/jellyfin.svg",
-      "bytes": 494,
+      "bytes": 546,
       "scale": 1.123,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "jellyfin--circle",
         "jellyfin--tile"
@@ -144,16 +158,21 @@
     },
     "karakeep": {
       "file": "logos/karakeep.svg",
-      "bytes": 414,
+      "bytes": 466,
       "scale": 1,
       "background": "#111827",
-      "variants": []
+      "colorScheme": "fixed",
+      "variants": [
+        "karakeep--circle",
+        "karakeep--tile"
+      ]
     },
     "lidarr": {
       "file": "logos/lidarr.svg",
-      "bytes": 879,
+      "bytes": 931,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "lidarr--circle",
         "lidarr--tile"
@@ -161,9 +180,10 @@
     },
     "maintainerr": {
       "file": "logos/maintainerr.svg",
-      "bytes": 8471,
+      "bytes": 8523,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "maintainerr--circle",
         "maintainerr--tile"
@@ -171,9 +191,10 @@
     },
     "metube": {
       "file": "logos/metube.svg",
-      "bytes": 696,
+      "bytes": 748,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "metube--circle",
         "metube--tile"
@@ -181,9 +202,10 @@
     },
     "navidrome": {
       "file": "logos/navidrome.svg",
-      "bytes": 609,
+      "bytes": 661,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "navidrome--circle",
         "navidrome--tile"
@@ -191,9 +213,10 @@
     },
     "nixos": {
       "file": "logos/nixos.svg",
-      "bytes": 473,
+      "bytes": 525,
       "scale": 1.103,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "nixos--circle",
         "nixos--tile"
@@ -201,9 +224,10 @@
     },
     "ntfy": {
       "file": "logos/ntfy.svg",
-      "bytes": 1505,
+      "bytes": 1557,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "ntfy--circle",
         "ntfy--tile"
@@ -211,9 +235,10 @@
     },
     "oauth2-proxy": {
       "file": "logos/oauth2-proxy.svg",
-      "bytes": 606,
+      "bytes": 658,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "oauth2-proxy--circle",
         "oauth2-proxy--tile"
@@ -221,9 +246,10 @@
     },
     "openclaw": {
       "file": "logos/openclaw.svg",
-      "bytes": 2125,
+      "bytes": 2169,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "openclaw--circle",
         "openclaw--tile"
@@ -231,16 +257,18 @@
     },
     "pocket-id": {
       "file": "logos/pocket-id.svg",
-      "bytes": 322,
+      "bytes": 374,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": []
     },
     "prowlarr": {
       "file": "logos/prowlarr.svg",
-      "bytes": 10420,
+      "bytes": 10472,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "prowlarr--circle",
         "prowlarr--tile"
@@ -248,9 +276,10 @@
     },
     "radarr": {
       "file": "logos/radarr.svg",
-      "bytes": 412,
+      "bytes": 464,
       "scale": 1.041,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "radarr--circle",
         "radarr--tile"
@@ -258,9 +287,10 @@
     },
     "readeck": {
       "file": "logos/readeck.svg",
-      "bytes": 458,
+      "bytes": 510,
       "scale": 1.016,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "readeck--circle",
         "readeck--tile"
@@ -268,9 +298,10 @@
     },
     "readmeabook": {
       "file": "logos/readmeabook.svg",
-      "bytes": 548,
+      "bytes": 600,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "readmeabook--circle",
         "readmeabook--tile"
@@ -278,9 +309,10 @@
     },
     "recyclarr": {
       "file": "logos/recyclarr.svg",
-      "bytes": 1146,
+      "bytes": 1198,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "recyclarr--circle",
         "recyclarr--tile"
@@ -288,9 +320,10 @@
     },
     "sabnzbd": {
       "file": "logos/sabnzbd.svg",
-      "bytes": 928,
+      "bytes": 980,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "sabnzbd--circle",
         "sabnzbd--tile"
@@ -298,9 +331,10 @@
     },
     "seerr": {
       "file": "logos/seerr.svg",
-      "bytes": 965,
+      "bytes": 1017,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "seerr--circle",
         "seerr--tile"
@@ -308,9 +342,10 @@
     },
     "sonarr": {
       "file": "logos/sonarr.svg",
-      "bytes": 713,
+      "bytes": 765,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "sonarr--circle",
         "sonarr--tile"
@@ -318,9 +353,10 @@
     },
     "syncthing": {
       "file": "logos/syncthing.svg",
-      "bytes": 675,
+      "bytes": 727,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "syncthing--circle",
         "syncthing--tile"
@@ -328,9 +364,10 @@
     },
     "telekom": {
       "file": "logos/telekom.svg",
-      "bytes": 300,
+      "bytes": 352,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "telekom--circle",
         "telekom--tile"
@@ -338,9 +375,10 @@
     },
     "unraid": {
       "file": "logos/unraid.svg",
-      "bytes": 430,
+      "bytes": 482,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "unraid--circle",
         "unraid--tile"
@@ -348,9 +386,10 @@
     },
     "victorialogs": {
       "file": "logos/victorialogs.svg",
-      "bytes": 905,
+      "bytes": 957,
       "scale": 1,
       "background": null,
+      "colorScheme": "fixed",
       "variants": [
         "victorialogs--circle",
         "victorialogs--tile"
@@ -358,10 +397,14 @@
     },
     "victoriametrics-light": {
       "file": "logos/victoriametrics-light.svg",
-      "bytes": 519,
+      "bytes": 571,
       "scale": 1,
       "background": "#111827",
-      "variants": []
+      "colorScheme": "fixed",
+      "variants": [
+        "victoriametrics-light--circle",
+        "victoriametrics-light--tile"
+      ]
     }
   }
 }

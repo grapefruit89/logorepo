@@ -428,6 +428,29 @@ their variants, backgrounds and sizes.
 
 ---
 
+# Dark Mode: Brand Colors Are Fixed
+
+Logo colors are brand colors, not UI colors. **Never invert or recolor
+them** — no `filter: invert(1)`, no monochrome tinting, no dark-mode
+color swapping. Every symbol and standalone file carries
+`forced-color-adjust:none;color-scheme:light` so forced-colors mode
+leaves them alone, and `manifest.json` marks every logo with
+`"colorScheme": "fixed"` as the machine-readable signal.
+
+The correct way to use a logo in both modes is a fixed background,
+not a color change:
+
+* Base logo (`#jellyfin`) only on a background it stays visible on.
+  `background` in `logos.json` / `manifest.json` says which one a logo
+  needs (white logos on dark, black logos on light); `null` works on both.
+* Otherwise use a variant (`#jellyfin--tile` / `#jellyfin--circle`):
+  it brings its own background and looks identical in light and dark mode.
+
+One deliberate exception: `hermes` uses `currentColor` and follows the
+surrounding text color. Do not invert it on top of that.
+
+---
+
 # `experiments/`
 
 Experimental or unfinished assets do not belong in the production logo collection.
