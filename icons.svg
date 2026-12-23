@@ -425,10 +425,10 @@
     <rect x="28" y="174" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
     <use href="#crowdsec" x="40" y="186" width="72" height="72" />
     <text x="76.0" y="286" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#374151">crowdsec</text>
-    <rect x="152" y="174" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
+    <rect x="152" y="174" width="96" height="96" rx="16" fill="#ffffff" stroke="#e5e7eb" />
     <use href="#droppedneedle" x="164" y="186" width="72" height="72" />
     <text x="200.0" y="286" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#374151">droppedneedle</text>
-    <rect x="276" y="174" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
+    <rect x="276" y="174" width="96" height="96" rx="16" fill="#ffffff" stroke="#e5e7eb" />
     <use href="#feishin" x="288" y="186" width="72" height="72" />
     <text x="324.0" y="286" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#374151">feishin</text>
     <rect x="400" y="174" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
@@ -446,7 +446,7 @@
     <rect x="152" y="320" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
     <use href="#jellyfin" x="164" y="332" width="72" height="72" />
     <text x="200.0" y="432" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#374151">jellyfin</text>
-    <rect x="276" y="320" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
+    <rect x="276" y="320" width="96" height="96" rx="16" fill="#111827" stroke="#e5e7eb" />
     <use href="#karakeep" x="288" y="332" width="72" height="72" />
     <text x="324.0" y="432" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#374151">karakeep</text>
     <rect x="400" y="320" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
@@ -512,7 +512,7 @@
     <rect x="648" y="758" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
     <use href="#victorialogs" x="660" y="770" width="72" height="72" />
     <text x="696.0" y="870" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#374151">victorialogs</text>
-    <rect x="28" y="904" width="96" height="96" rx="16" fill="#fff" stroke="#e5e7eb" />
+    <rect x="28" y="904" width="96" height="96" rx="16" fill="#111827" stroke="#e5e7eb" />
     <use href="#victoriametrics-light" x="40" y="916" width="72" height="72" />
     <text x="76.0" y="1016" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#374151">victoriametrics-light</text>
   </g>

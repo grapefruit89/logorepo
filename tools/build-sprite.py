@@ -13,7 +13,7 @@ METADATA = ROOT / "logos.json"
 
 # Keys allowed per logo in logos.json. Unknown ids/keys are a build
 # error so typos cannot silently do nothing.
-METADATA_KEYS = {"scale"}
+METADATA_KEYS = {"scale", "background"}
 
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
@@ -656,7 +656,7 @@ PREVIEW_GAP = 28
 PREVIEW_PAD = 28
 
 
-def add_preview_sheet(sprite, symbol_ids):
+def add_preview_sheet(sprite, symbol_ids, metadata=None):
     """Make the sprite visible when opened as a file.
 
     <symbol> is only a definition. Without <use>, a browser/editor shows
@@ -701,6 +701,18 @@ def add_preview_sheet(sprite, symbol_ids):
         x = PREVIEW_PAD + col * (PREVIEW_CELL + PREVIEW_GAP)
         y = PREVIEW_PAD + row * (PREVIEW_CELL + PREVIEW_LABEL + PREVIEW_GAP)
 
+        # White logos (karakeep, victoriametrics-light) need a dark
+        # tile or they are invisible in the preview; logos.json says
+        # which background each exception needs.
+        background = (metadata or {}).get(symbol_id, {}).get(
+            "background", "#fff"
+        )
+        if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", background):
+            raise ValueError(
+                f"logos.json: background für {symbol_id!r} muss eine "
+                f"Hex-Farbe sein (ist: {background!r})"
+            )
+
         tile = ET.Element(
             f"{{{SVG_NS}}}rect",
             {
@@ -709,7 +721,7 @@ def add_preview_sheet(sprite, symbol_ids):
                 "width": str(PREVIEW_CELL),
                 "height": str(PREVIEW_CELL),
                 "rx": "16",
-                "fill": "#fff",
+                "fill": background,
                 "stroke": "#e5e7eb",
             },
         )
@@ -788,7 +800,7 @@ def build():
     for symbol in symbols:
         sprite.append(symbol)
 
-    add_preview_sheet(sprite, used_ids)
+    add_preview_sheet(sprite, used_ids, metadata)
 
     indent(sprite)
 
