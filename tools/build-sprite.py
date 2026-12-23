@@ -9,6 +9,8 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 LOGOS = ROOT / "logos"
 OUTPUT = ROOT / "icons.svg"
+PREVIEW_OUTPUT = ROOT / "preview.svg"
+MANIFEST_OUTPUT = ROOT / "manifest.json"
 METADATA = ROOT / "logos.json"
 
 # Keys allowed per logo in logos.json. Unknown ids/keys are a build
@@ -666,105 +668,136 @@ PREVIEW_CELL = 96
 PREVIEW_LABEL = 22
 PREVIEW_GAP = 28
 PREVIEW_PAD = 28
+PREVIEW_HEADING = 34
 
 
-def add_preview_sheet(sprite, symbol_ids, metadata=None):
-    """Make the sprite visible when opened as a file.
+def build_preview_document(all_symbols, sections, metadata=None):
+    """Standalone preview.svg: symbol definitions plus a visible sheet.
 
-    <symbol> is only a definition. Without <use>, a browser/editor shows
-    an empty white canvas even though all logo data is present.
+    Kept out of icons.svg (#11) so the production sprite contains only
+    symbols. The definitions are copied in because an SVG loaded as
+    <img> cannot reference external files.
     """
-    count = len(symbol_ids)
-    cols = min(PREVIEW_COLS, count) or 1
-    rows = (count + cols - 1) // cols
-
+    cols = PREVIEW_COLS
     width = PREVIEW_PAD * 2 + cols * PREVIEW_CELL + (cols - 1) * PREVIEW_GAP
-    height = (
-        PREVIEW_PAD * 2
-        + rows * (PREVIEW_CELL + PREVIEW_LABEL)
-        + (rows - 1) * PREVIEW_GAP
-    )
 
-    sprite.set("viewBox", f"0 0 {width} {height}")
-    sprite.set("width", str(width))
-    sprite.set("height", str(height))
-    sprite.set("role", "img")
-
-    background = ET.Element(
-        f"{{{SVG_NS}}}rect",
-        {
-            "width": "100%",
-            "height": "100%",
-            "fill": "#f3f4f6",
-        },
-    )
-    sprite.append(background)
-
-    preview = ET.Element(
-        f"{{{SVG_NS}}}g",
-        {
-            "data-preview": "true",
-        },
-    )
-
-    for index, symbol_id in enumerate(symbol_ids):
-        col = index % cols
-        row = index // cols
-        x = PREVIEW_PAD + col * (PREVIEW_CELL + PREVIEW_GAP)
-        y = PREVIEW_PAD + row * (PREVIEW_CELL + PREVIEW_LABEL + PREVIEW_GAP)
-
-        # White logos (karakeep, victoriametrics-light) need a dark
-        # tile or they are invisible in the preview; logos.json says
-        # which background each exception needs.
-        background = (metadata or {}).get(symbol_id, {}).get(
-            "background", "#fff"
+    height = PREVIEW_PAD
+    for _title, ids in sections:
+        rows = (len(ids) + cols - 1) // cols
+        height += (
+            PREVIEW_HEADING
+            + rows * (PREVIEW_CELL + PREVIEW_LABEL)
+            + (rows - 1) * PREVIEW_GAP
+            + PREVIEW_GAP
         )
-        if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", background):
-            raise ValueError(
-                f"logos.json: background für {symbol_id!r} muss eine "
-                f"Hex-Farbe sein (ist: {background!r})"
-            )
+    height += PREVIEW_PAD - PREVIEW_GAP
 
-        tile = ET.Element(
+    document = ET.Element(
+        f"{{{SVG_NS}}}svg",
+        {
+            "viewBox": f"0 0 {width} {height}",
+            "width": str(width),
+            "height": str(height),
+            "role": "img",
+        },
+    )
+
+    for symbol in all_symbols:
+        document.append(clone_element(symbol, drop_id=False))
+
+    document.append(
+        ET.Element(
             f"{{{SVG_NS}}}rect",
-            {
-                "x": str(x),
-                "y": str(y),
-                "width": str(PREVIEW_CELL),
-                "height": str(PREVIEW_CELL),
-                "rx": "16",
-                "fill": background,
-                "stroke": "#e5e7eb",
-            },
+            {"width": "100%", "height": "100%", "fill": "#f3f4f6"},
         )
-        icon = ET.Element(
-            f"{{{SVG_NS}}}use",
-            {
-                "href": f"#{symbol_id}",
-                "x": str(x + 12),
-                "y": str(y + 12),
-                "width": str(PREVIEW_CELL - 24),
-                "height": str(PREVIEW_CELL - 24),
-            },
-        )
-        label = ET.Element(
+    )
+
+    y_offset = PREVIEW_PAD
+
+    for title, ids in sections:
+        heading = ET.Element(
             f"{{{SVG_NS}}}text",
             {
-                "x": str(x + PREVIEW_CELL / 2),
-                "y": str(y + PREVIEW_CELL + 16),
-                "text-anchor": "middle",
+                "x": str(PREVIEW_PAD),
+                "y": str(y_offset + 20),
                 "font-family": "ui-sans-serif, system-ui, sans-serif",
-                "font-size": "12",
-                "fill": "#374151",
+                "font-size": "18",
+                "font-weight": "600",
+                "fill": "#111827",
             },
         )
-        label.text = symbol_id
+        heading.text = title
+        document.append(heading)
+        y_offset += PREVIEW_HEADING
 
-        preview.append(tile)
-        preview.append(icon)
-        preview.append(label)
+        for index, symbol_id in enumerate(ids):
+            col = index % cols
+            row = index // cols
+            x = PREVIEW_PAD + col * (PREVIEW_CELL + PREVIEW_GAP)
+            y = y_offset + row * (PREVIEW_CELL + PREVIEW_LABEL + PREVIEW_GAP)
+            is_variant = "--" in symbol_id
+            base_id = symbol_id.split("--")[0]
 
-    sprite.append(preview)
+            # White logos need a dark tile or they are invisible;
+            # logos.json says which background each exception needs.
+            background = (metadata or {}).get(base_id, {}).get(
+                "background", "#fff"
+            )
+            if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", background):
+                raise ValueError(
+                    f"logos.json: background für {base_id!r} muss eine "
+                    f"Hex-Farbe sein (ist: {background!r})"
+                )
+
+            document.append(
+                ET.Element(
+                    f"{{{SVG_NS}}}rect",
+                    {
+                        "x": str(x),
+                        "y": str(y),
+                        "width": str(PREVIEW_CELL),
+                        "height": str(PREVIEW_CELL),
+                        "rx": "16",
+                        "fill": "#fff" if is_variant else background,
+                        "stroke": "#e5e7eb",
+                    },
+                )
+            )
+            inset = 0 if is_variant else 12
+            document.append(
+                ET.Element(
+                    f"{{{SVG_NS}}}use",
+                    {
+                        "href": f"#{symbol_id}",
+                        "x": str(x + inset),
+                        "y": str(y + inset),
+                        "width": str(PREVIEW_CELL - 2 * inset),
+                        "height": str(PREVIEW_CELL - 2 * inset),
+                    },
+                )
+            )
+            label = ET.Element(
+                f"{{{SVG_NS}}}text",
+                {
+                    "x": str(x + PREVIEW_CELL / 2),
+                    "y": str(y + PREVIEW_CELL + 16),
+                    "text-anchor": "middle",
+                    "font-family": "ui-sans-serif, system-ui, sans-serif",
+                    "font-size": "12",
+                    "fill": "#374151",
+                },
+            )
+            label.text = symbol_id
+            document.append(label)
+
+        rows = (len(ids) + cols - 1) // cols
+        y_offset += (
+            rows * (PREVIEW_CELL + PREVIEW_LABEL)
+            + (rows - 1) * PREVIEW_GAP
+            + PREVIEW_GAP
+        )
+
+    return document
 
 
 # Variant presentation (#9): logo on a shape, generated per logo.
@@ -898,9 +931,13 @@ def build():
             variant_ids.append(variant.get("id"))
             variants.append(variant)
 
+    # Production sprite: symbols only, no preview sheet (#11).
     sprite = ET.Element(
         f"{{{SVG_NS}}}svg",
         {
+            "width": "0",
+            "height": "0",
+            "aria-hidden": "true",
             "data-icons": " ".join(used_ids),
             "data-variants": " ".join(variant_ids),
         },
@@ -912,19 +949,49 @@ def build():
     for variant in variants:
         sprite.append(variant)
 
-    add_preview_sheet(sprite, used_ids, metadata)
-
     indent(sprite)
-
-    xml = ET.tostring(
-        sprite,
-        encoding="unicode",
-    )
-
     OUTPUT.write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        + xml
+        + ET.tostring(sprite, encoding="unicode")
         + "\n",
+        encoding="utf-8",
+    )
+
+    preview = build_preview_document(
+        symbols + variants,
+        [
+            ("Logos", used_ids),
+            ("--circle", [v for v in variant_ids if v.endswith("--circle")]),
+            ("--tile", [v for v in variant_ids if v.endswith("--tile")]),
+        ],
+        metadata,
+    )
+    indent(preview)
+    PREVIEW_OUTPUT.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        + ET.tostring(preview, encoding="unicode")
+        + "\n",
+        encoding="utf-8",
+    )
+
+    manifest = {
+        "canvas": "0 0 512 512",
+        "sprite": "icons.svg",
+        "logos": {
+            symbol_id: {
+                "file": f"logos/{symbol_id}.svg",
+                "bytes": (LOGOS / f"{symbol_id}.svg").stat().st_size,
+                "scale": metadata.get(symbol_id, {}).get("scale", 1),
+                "background": metadata.get(symbol_id, {}).get("background"),
+                "variants": [
+                    v for v in variant_ids if v.startswith(f"{symbol_id}--")
+                ],
+            }
+            for symbol_id in used_ids
+        },
+    }
+    MANIFEST_OUTPUT.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
 
@@ -932,7 +999,7 @@ def build():
     print("✓ SVG-Sprite gebaut")
     print()
     print(f"  Quelle : {LOGOS}")
-    print(f"  Ausgabe: {OUTPUT}")
+    print(f"  Ausgabe: {OUTPUT}, {PREVIEW_OUTPUT}, {MANIFEST_OUTPUT}")
     print()
     print(f"  {len(files)} öffentliche IDs (+ {len(variant_ids)} Varianten):")
 
