@@ -13,7 +13,7 @@ METADATA = ROOT / "logos.json"
 
 # Keys allowed per logo in logos.json. Unknown ids/keys are a build
 # error so typos cannot silently do nothing.
-METADATA_KEYS = {"scale", "background"}
+METADATA_KEYS = {"scale", "background", "padding", "variants"}
 
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
@@ -54,6 +54,18 @@ def validate_filenames(files):
     filename, but consumers (e.g. Homepage) link directly to
     logos/<filename>.svg, so the filename itself has to be clean too.
     """
+    reserved = [
+        path
+        for path in files
+        if path.stem.endswith(("--circle", "--tile"))
+    ]
+    if reserved:
+        raise SystemExit(
+            "Fehler: Die Suffixe --circle und --tile sind für generierte "
+            "Varianten reserviert und dürfen kein Dateiname sein:\n\n"
+            + "\n".join(f"    {path.name}" for path in reserved)
+        )
+
     invalid = [path for path in files if not FILENAME_RE.match(path.name)]
 
     if not invalid:
@@ -860,10 +872,29 @@ def build():
     variants = []
 
     for symbol_id in used_ids:
-        for kind in VARIANTS:
-            variant = make_variant(
-                symbol_id, kind, metadata.get(symbol_id)
+        entry = metadata.get(symbol_id, {})
+
+        padding = entry.get("padding")
+        if padding is not None and not (
+            isinstance(padding, (int, float)) and 0 <= padding <= 0.4
+        ):
+            raise ValueError(
+                f"logos.json: padding für {symbol_id!r} muss zwischen "
+                f"0 und 0.4 liegen (ist: {padding!r})"
             )
+
+        allowed = entry.get("variants", list(VARIANTS))
+        if allowed is False:
+            allowed = []
+        if not isinstance(allowed, list) or not set(allowed) <= set(VARIANTS):
+            raise ValueError(
+                f"logos.json: variants für {symbol_id!r} muss false oder "
+                f"eine Teilmenge von {sorted(VARIANTS)} sein "
+                f"(ist: {allowed!r})"
+            )
+
+        for kind in allowed:
+            variant = make_variant(symbol_id, kind, entry)
             variant_ids.append(variant.get("id"))
             variants.append(variant)
 

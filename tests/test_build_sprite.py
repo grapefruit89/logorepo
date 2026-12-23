@@ -273,5 +273,14 @@ class VariantTest(unittest.TestCase):
         self.assertEqual(rect.get("rx"), "112")
 
 
+class ReservedSuffixTest(unittest.TestCase):
+    def test_variant_suffix_as_filename_rejected(self):
+        with self.assertRaises(SystemExit):
+            builder.validate_filenames([Path("foo--circle.svg")])
+
+    def test_normal_filename_accepted(self):
+        builder.validate_filenames([Path("jellyfin.svg")])
+
+
 if __name__ == "__main__":
     unittest.main()
