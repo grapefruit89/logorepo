@@ -205,5 +205,54 @@ class CanonicalCanvasTest(unittest.TestCase):
             )
 
 
+class MetadataTest(unittest.TestCase):
+    def test_unknown_id_rejected(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = Path(tmp) / "logos.json"
+            meta.write_text(json.dumps({"nope": {"scale": 1.1}}))
+            original = builder.METADATA
+            builder.METADATA = meta
+            try:
+                with self.assertRaises(ValueError):
+                    builder.load_metadata({"jellyfin"})
+            finally:
+                builder.METADATA = original
+
+    def test_unknown_key_rejected(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = Path(tmp) / "logos.json"
+            meta.write_text(json.dumps({"jellyfin": {"colour": "red"}}))
+            original = builder.METADATA
+            builder.METADATA = meta
+            try:
+                with self.assertRaises(ValueError):
+                    builder.load_metadata({"jellyfin"})
+            finally:
+                builder.METADATA = original
+
+    def test_scale_wraps_content_about_center(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.svg"
+            path.write_text(
+                f'<svg xmlns="{SVG}" viewBox="0 0 512 512">'
+                '<path d="M128 128h256v256H128z"/></svg>',
+                encoding="utf-8",
+            )
+            symbol = builder.build_symbol(path, {"scale": 1.5})
+            wrapper = symbol.find(f"{{{SVG}}}g")
+            self.assertEqual(
+                wrapper.get("transform"),
+                "translate(256 256) scale(1.5) translate(-256 -256)",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

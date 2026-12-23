@@ -2,12 +2,18 @@
 
 from pathlib import Path
 from xml.etree import ElementTree as ET
+import json
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGOS = ROOT / "logos"
 OUTPUT = ROOT / "icons.svg"
+METADATA = ROOT / "logos.json"
+
+# Keys allowed per logo in logos.json. Unknown ids/keys are a build
+# error so typos cannot silently do nothing.
+METADATA_KEYS = {"scale"}
 
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
@@ -515,7 +521,35 @@ def copy_root_attrs(root, symbol, filename):
         )
 
 
-def build_symbol(path):
+def load_metadata(symbol_ids):
+    if not METADATA.exists():
+        return {}
+
+    data = json.loads(METADATA.read_text(encoding="utf-8"))
+    metadata = {}
+
+    for symbol_id, entry in data.items():
+        if symbol_id.startswith("_"):
+            continue
+        if symbol_id not in symbol_ids:
+            raise ValueError(
+                f"logos.json: unbekannte Logo-ID {symbol_id!r} "
+                "(keine passende Datei in logos/)"
+            )
+        if not isinstance(entry, dict):
+            raise ValueError(f"logos.json: {symbol_id!r} muss ein Objekt sein")
+        unknown = set(entry) - METADATA_KEYS
+        if unknown:
+            raise ValueError(
+                f"logos.json: {symbol_id!r} hat unbekannte Schlüssel "
+                f"{sorted(unknown)} (erlaubt: {sorted(METADATA_KEYS)})"
+            )
+        metadata[symbol_id] = entry
+
+    return metadata
+
+
+def build_symbol(path, metadata=None):
     symbol_id = make_id(path.name)
 
     if not symbol_id:
@@ -565,9 +599,36 @@ def build_symbol(path):
 
     copy_root_attrs(root, symbol, path.name)
 
-    for child in list(root):
+    children = list(root)
+    for child in children:
         root.remove(child)
-        symbol.append(child)
+
+    # Optical size correction (#6): a few logos carry so much built-in
+    # air that they look smaller than the rest in a grid. logos.json
+    # holds the measured correction factor for those exceptions;
+    # everyone else stays at scale 1 (padding is the consumer's job).
+    scale = (metadata or {}).get("scale", 1)
+    if scale != 1:
+        if not isinstance(scale, (int, float)) or not 0.5 <= scale <= 2:
+            raise ValueError(
+                f"logos.json: scale für {symbol_id!r} muss zwischen "
+                f"0.5 und 2 liegen (ist: {scale!r})"
+            )
+        wrapper = ET.Element(
+            f"{{{SVG_NS}}}g",
+            {
+                "transform": (
+                    f"translate(256 256) scale({scale}) "
+                    "translate(-256 -256)"
+                )
+            },
+        )
+        for child in children:
+            wrapper.append(child)
+        symbol.append(wrapper)
+    else:
+        for child in children:
+            symbol.append(child)
 
     return symbol
 
@@ -700,11 +761,13 @@ def build():
 
     validate_filenames(files)
 
+    metadata = load_metadata({make_id(path.name) for path in files})
+
     used_ids = []
     symbols = []
 
     for path in files:
-        symbol = build_symbol(path)
+        symbol = build_symbol(path, metadata.get(make_id(path.name)))
         symbol_id = symbol.get("id")
 
         if symbol_id in used_ids:

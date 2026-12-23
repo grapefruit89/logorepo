@@ -65,9 +65,11 @@
     </g>
   </symbol>
   <symbol id="feishin" viewBox="0 0 512 512">
-    <g transform="translate(0 0) scale(1)">
-      <path d="M249.8 146c-2.1.5-5.5 2.1-7.5 3.4-2.1 1.3-43.3 41.9-91.5 90.3l-87.7 87.8-1.6 5.9c-3.1 10.6-.3 20 7.9 27.3 7.6 6.7 17.4 8.2 26.8 3.9 4.4-2 13.8-10.9 58.1-55.3l52.8-52.9-1.2-6.9c-6-34.6 23.6-64.7 58.2-59.1 28 4.5 46.9 31.1 42 59.1l-1.2 6.9 52.8 52.9c44.3 44.4 53.7 53.3 58.1 55.3 9.4 4.3 19.2 2.8 26.8-3.9 8.2-7.3 11-16.7 7.9-27.3l-1.6-5.9-88.6-88.6c-59.3-59.3-89.9-89.3-92.7-90.7-4.9-2.5-12.7-3.4-17.8-2.2z" />
-      <path d="M248.6 220.5c-14.8 5.2-18.4 26.1-6.2 36.2 14.3 11.7 34.6 2.2 34.6-16.3 0-6.8-2-11.2-7-15.8-6-5.4-13.7-6.9-21.4-4.1zM202.2 296.3c-10 10-18.2 18.7-18.2 19.2s8 9 17.7 18.7l17.7 17.7 11.6-11.3c12.1-11.9 16.8-14.6 25-14.6s12.9 2.7 25 14.6l11.6 11.3 17.7-17.7c9.7-9.7 17.7-18.2 17.7-18.7 0-.6-8.2-9.2-18.3-19.3l-18.3-18.3-6.7 4.5c-9 6.1-17.5 8.6-28.7 8.6s-19.7-2.5-28.6-8.5c-3.7-2.5-6.7-4.5-6.8-4.5-.1 0-8.3 8.2-18.4 18.3z" />
+    <g transform="translate(256 256) scale(1.306) translate(-256 -256)">
+      <g transform="translate(0 0) scale(1)">
+        <path d="M249.8 146c-2.1.5-5.5 2.1-7.5 3.4-2.1 1.3-43.3 41.9-91.5 90.3l-87.7 87.8-1.6 5.9c-3.1 10.6-.3 20 7.9 27.3 7.6 6.7 17.4 8.2 26.8 3.9 4.4-2 13.8-10.9 58.1-55.3l52.8-52.9-1.2-6.9c-6-34.6 23.6-64.7 58.2-59.1 28 4.5 46.9 31.1 42 59.1l-1.2 6.9 52.8 52.9c44.3 44.4 53.7 53.3 58.1 55.3 9.4 4.3 19.2 2.8 26.8-3.9 8.2-7.3 11-16.7 7.9-27.3l-1.6-5.9-88.6-88.6c-59.3-59.3-89.9-89.3-92.7-90.7-4.9-2.5-12.7-3.4-17.8-2.2z" />
+        <path d="M248.6 220.5c-14.8 5.2-18.4 26.1-6.2 36.2 14.3 11.7 34.6 2.2 34.6-16.3 0-6.8-2-11.2-7-15.8-6-5.4-13.7-6.9-21.4-4.1zM202.2 296.3c-10 10-18.2 18.7-18.2 19.2s8 9 17.7 18.7l17.7 17.7 11.6-11.3c12.1-11.9 16.8-14.6 25-14.6s12.9 2.7 25 14.6l11.6 11.3 17.7-17.7c9.7-9.7 17.7-18.2 17.7-18.7 0-.6-8.2-9.2-18.3-19.3l-18.3-18.3-6.7 4.5c-9 6.1-17.5 8.6-28.7 8.6s-19.7-2.5-28.6-8.5c-3.7-2.5-6.7-4.5-6.8-4.5-.1 0-8.3 8.2-18.4 18.3z" />
+      </g>
     </g>
   </symbol>
   <symbol id="gatus" viewBox="0 0 512 512">
@@ -105,12 +107,14 @@
     <path d="M423 47.3C423 21.2 440.9 0 463 0H49C26.9 0 9 21.2 9 47.3V512l72-60.4-.1-104h65.4v49.3l70.2-58.9L423 511.9V47.6" style="fill:url(#_homepage-homepage_svg__a)" />
   </symbol>
   <symbol id="jellyfin" viewBox="0 0 512 512">
-    <g transform="translate(0 0) scale(6.243902)">
-      <linearGradient id="_jellyfin-a" x1="17" x2="77" y1="33" y2="66" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#aa5cc3" />
-        <stop offset="1" stop-color="#00a4dc" />
-      </linearGradient>
-      <path fill="url(#_jellyfin-a)" fill-rule="evenodd" d="M5 68C1 59 31 3 41 3s40 56 36 65c-5 9-67 9-72 0m13-8c3 6 43 6 46 0S47 17 41 17 15 54 18 60m11-8c-1-3 9-21 12-21s13 18 12 21c-2 3-22 3-24 0" />
+    <g transform="translate(256 256) scale(1.123) translate(-256 -256)">
+      <g transform="translate(0 0) scale(6.243902)">
+        <linearGradient id="_jellyfin-a" x1="17" x2="77" y1="33" y2="66" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#aa5cc3" />
+          <stop offset="1" stop-color="#00a4dc" />
+        </linearGradient>
+        <path fill="url(#_jellyfin-a)" fill-rule="evenodd" d="M5 68C1 59 31 3 41 3s40 56 36 65c-5 9-67 9-72 0m13-8c3 6 43 6 46 0S47 17 41 17 15 54 18 60m11-8c-1-3 9-21 12-21s13 18 12 21c-2 3-22 3-24 0" />
+      </g>
     </g>
   </symbol>
   <symbol id="karakeep" viewBox="0 0 512 512">
@@ -159,16 +163,18 @@
     <path d="M256 120a11 11 0 0 0 0-21A156 156 0 0 0 99 256a11 11 0 0 0 21 0c0-75 61-136 136-136M63 241q-10 1-11 10v5a11 11 0 0 0 21 0v-5q0-9-10-10M256 73a11 11 0 1 0 0-21 204 204 0 0 0-130 47 204 204 0 0 0-70 116 11 11 0 0 0 21 5c17-85 92-147 179-147" transform="rotate(180 256 256)" />
   </symbol>
   <symbol id="nixos" viewBox="0 0 512 512">
-    <g transform="translate(256 256) scale(6.4)">
-      <g fill="#77b6e1">
-        <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="matrix(1 0 .5 .8660254037844386 0 0)" />
-        <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(120) matrix(1 0 .5 .8660254037844386 0 0)" />
-        <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(240) matrix(1 0 .5 .8660254037844386 0 0)" />
-      </g>
-      <g fill="#4d6fb7" transform="rotate(60)">
-        <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="matrix(1 0 .5 .8660254037844386 0 0)" />
-        <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(120) matrix(1 0 .5 .8660254037844386 0 0)" />
-        <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(240) matrix(1 0 .5 .8660254037844386 0 0)" />
+    <g transform="translate(256 256) scale(1.103) translate(-256 -256)">
+      <g transform="translate(256 256) scale(6.4)">
+        <g fill="#77b6e1">
+          <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="matrix(1 0 .5 .8660254037844386 0 0)" />
+          <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(120) matrix(1 0 .5 .8660254037844386 0 0)" />
+          <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(240) matrix(1 0 .5 .8660254037844386 0 0)" />
+        </g>
+        <g fill="#4d6fb7" transform="rotate(60)">
+          <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="matrix(1 0 .5 .8660254037844386 0 0)" />
+          <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(120) matrix(1 0 .5 .8660254037844386 0 0)" />
+          <path d="m20 16h-35v8h11v12h4l4-4v-8h8z" transform="rotate(240) matrix(1 0 .5 .8660254037844386 0 0)" />
+        </g>
       </g>
     </g>
   </symbol>
@@ -282,19 +288,23 @@
     </g>
   </symbol>
   <symbol id="radarr" viewBox="0 0 512 512">
-    <g transform="translate(0 0) scale(0.5)">
-      <path fill="#24292e" d="m175 176 8 714c-60 8-105-22-105-82l-8-594C70 26 243-20 348 56l534 308c76 53 91 150 53 218-8-53-30-83-75-113L258 131c-45-30-83-23-83 45 M130 928q69 21 128-15l617-361c37 53 30 105-15 135L341 988c-75 38-173 0-211-60" />
-      <path fill="#ffc230" d="m311 717 368-210-361-203z" />
+    <g transform="translate(256 256) scale(1.041) translate(-256 -256)">
+      <g transform="translate(0 0) scale(0.5)">
+        <path fill="#24292e" d="m175 176 8 714c-60 8-105-22-105-82l-8-594C70 26 243-20 348 56l534 308c76 53 91 150 53 218-8-53-30-83-75-113L258 131c-45-30-83-23-83 45 M130 928q69 21 128-15l617-361c37 53 30 105-15 135L341 988c-75 38-173 0-211-60" />
+        <path fill="#ffc230" d="m311 717 368-210-361-203z" />
+      </g>
     </g>
   </symbol>
   <symbol id="readeck" viewBox="0 0 512 512">
-    <g transform="translate(0 0) scale(21.333333)">
-      <path fill="#ffcb5c" d="m19.1 7-10 4.6v7.2l12.7-5.9Z" />
-      <path fill="#37bed9" d="M9.1 11.8v7.1l10.6 5-.6-3.9 3.4-2Z" />
-      <path fill="#187995" d="M2.6 3.9h6.5v19.2H2.6z" />
-      <path fill-opacity=".3" d="M2.6 3.9v.4L21.4 13l.4-.1Z" />
-      <path fill="#37bed9" d="M9.1.3 2.6 3.9l19.2 9V5.7Z" />
-      <path fill="#fff" d="M9.1 6.9v4.7l5.1-2.4Z" />
+    <g transform="translate(256 256) scale(1.016) translate(-256 -256)">
+      <g transform="translate(0 0) scale(21.333333)">
+        <path fill="#ffcb5c" d="m19.1 7-10 4.6v7.2l12.7-5.9Z" />
+        <path fill="#37bed9" d="M9.1 11.8v7.1l10.6 5-.6-3.9 3.4-2Z" />
+        <path fill="#187995" d="M2.6 3.9h6.5v19.2H2.6z" />
+        <path fill-opacity=".3" d="M2.6 3.9v.4L21.4 13l.4-.1Z" />
+        <path fill="#37bed9" d="M9.1.3 2.6 3.9l19.2 9V5.7Z" />
+        <path fill="#fff" d="M9.1 6.9v4.7l5.1-2.4Z" />
+      </g>
     </g>
   </symbol>
   <symbol id="readmeabook" viewBox="0 0 512 512">
