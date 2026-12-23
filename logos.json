@@ -1,5 +1,5 @@
 {
-  "_comment": "Per-logo metadata, exceptions only. Default for every logo: scale 1. 'scale' is the optical size correction from issue #6: measured ink bounding box at 256px, scaled so the larger ink dimension fills the 512 canvas like the tight-cropped majority. feishin ink was 196x112, jellyfin 228x225, nixos 232x200, radarr 222x246, readeck 213x252; all other logos already touch the canvas edge in one dimension. 'background' is the background the logo needs to stay visible (white logos on dark, black logos on light); the preview sheet uses it for the tile.",
+  "_comment": "Per-logo metadata, exceptions only. Default for every logo: scale 1. 'scale' is the optical size correction from issue #6: measured ink bounding box at 256px, scaled so the larger ink dimension fills the 512 canvas like the tight-cropped majority. feishin ink was 196x112, jellyfin 228x225, nixos 232x200, radarr 222x246, readeck 213x252; all other logos already touch the canvas edge in one dimension. 'background' is the background the logo needs to stay visible (white logos on dark, black logos on light); the preview sheet uses it for the tile. 'padding' overrides the variant inset for wide/narrow logos; 'variants': false opts out of --circle/--tile for logos that already are a tile (double-tile look).",
   "feishin": {
     "scale": 1.306,
     "background": "#ffffff"
@@ -17,12 +17,33 @@
     "scale": 1.016
   },
   "karakeep": {
-    "background": "#111827"
+    "background": "#111827",
+    "variants": false
   },
   "victoriametrics-light": {
-    "background": "#111827"
+    "background": "#111827",
+    "variants": false
   },
   "droppedneedle": {
-    "background": "#ffffff"
+    "background": "#ffffff",
+    "padding": 0.08
+  },
+  "pocket-id": {
+    "variants": false
+  },
+  "cloudflare": {
+    "padding": 0.08
+  },
+  "unraid": {
+    "padding": 0.08
+  },
+  "metube": {
+    "padding": 0.1
+  },
+  "bentopdf": {
+    "padding": 0.08
+  },
+  "telekom": {
+    "padding": 0.08
   }
 }

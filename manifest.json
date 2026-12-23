@@ -1,0 +1,367 @@
+{
+  "canvas": "0 0 512 512",
+  "sprite": "icons.svg",
+  "logos": {
+    "acme": {
+      "file": "logos/acme.svg",
+      "bytes": 1846,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "acme--circle",
+        "acme--tile"
+      ]
+    },
+    "audiobookshelf": {
+      "file": "logos/audiobookshelf.svg",
+      "bytes": 1180,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "audiobookshelf--circle",
+        "audiobookshelf--tile"
+      ]
+    },
+    "bentopdf": {
+      "file": "logos/bentopdf.svg",
+      "bytes": 310,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "bentopdf--circle",
+        "bentopdf--tile"
+      ]
+    },
+    "bitwarden": {
+      "file": "logos/bitwarden.svg",
+      "bytes": 484,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "bitwarden--circle",
+        "bitwarden--tile"
+      ]
+    },
+    "caddy": {
+      "file": "logos/caddy.svg",
+      "bytes": 1705,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "caddy--circle",
+        "caddy--tile"
+      ]
+    },
+    "cloudflare": {
+      "file": "logos/cloudflare.svg",
+      "bytes": 859,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "cloudflare--circle",
+        "cloudflare--tile"
+      ]
+    },
+    "crowdsec": {
+      "file": "logos/crowdsec.svg",
+      "bytes": 2828,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "crowdsec--circle",
+        "crowdsec--tile"
+      ]
+    },
+    "droppedneedle": {
+      "file": "logos/droppedneedle.svg",
+      "bytes": 306,
+      "scale": 1,
+      "background": "#ffffff",
+      "variants": [
+        "droppedneedle--circle",
+        "droppedneedle--tile"
+      ]
+    },
+    "feishin": {
+      "file": "logos/feishin.svg",
+      "bytes": 971,
+      "scale": 1.306,
+      "background": "#ffffff",
+      "variants": [
+        "feishin--circle",
+        "feishin--tile"
+      ]
+    },
+    "gatus": {
+      "file": "logos/gatus.svg",
+      "bytes": 635,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "gatus--circle",
+        "gatus--tile"
+      ]
+    },
+    "hermes": {
+      "file": "logos/hermes.svg",
+      "bytes": 19809,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "hermes--circle",
+        "hermes--tile"
+      ]
+    },
+    "home-assistant": {
+      "file": "logos/home-assistant.svg",
+      "bytes": 505,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "home-assistant--circle",
+        "home-assistant--tile"
+      ]
+    },
+    "homepage": {
+      "file": "logos/homepage.svg",
+      "bytes": 907,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "homepage--circle",
+        "homepage--tile"
+      ]
+    },
+    "jellyfin": {
+      "file": "logos/jellyfin.svg",
+      "bytes": 494,
+      "scale": 1.123,
+      "background": null,
+      "variants": [
+        "jellyfin--circle",
+        "jellyfin--tile"
+      ]
+    },
+    "karakeep": {
+      "file": "logos/karakeep.svg",
+      "bytes": 414,
+      "scale": 1,
+      "background": "#111827",
+      "variants": []
+    },
+    "lidarr": {
+      "file": "logos/lidarr.svg",
+      "bytes": 879,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "lidarr--circle",
+        "lidarr--tile"
+      ]
+    },
+    "maintainerr": {
+      "file": "logos/maintainerr.svg",
+      "bytes": 8471,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "maintainerr--circle",
+        "maintainerr--tile"
+      ]
+    },
+    "metube": {
+      "file": "logos/metube.svg",
+      "bytes": 696,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "metube--circle",
+        "metube--tile"
+      ]
+    },
+    "navidrome": {
+      "file": "logos/navidrome.svg",
+      "bytes": 609,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "navidrome--circle",
+        "navidrome--tile"
+      ]
+    },
+    "nixos": {
+      "file": "logos/nixos.svg",
+      "bytes": 473,
+      "scale": 1.103,
+      "background": null,
+      "variants": [
+        "nixos--circle",
+        "nixos--tile"
+      ]
+    },
+    "ntfy": {
+      "file": "logos/ntfy.svg",
+      "bytes": 1505,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "ntfy--circle",
+        "ntfy--tile"
+      ]
+    },
+    "oauth2-proxy": {
+      "file": "logos/oauth2-proxy.svg",
+      "bytes": 606,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "oauth2-proxy--circle",
+        "oauth2-proxy--tile"
+      ]
+    },
+    "openclaw": {
+      "file": "logos/openclaw.svg",
+      "bytes": 2125,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "openclaw--circle",
+        "openclaw--tile"
+      ]
+    },
+    "pocket-id": {
+      "file": "logos/pocket-id.svg",
+      "bytes": 322,
+      "scale": 1,
+      "background": null,
+      "variants": []
+    },
+    "prowlarr": {
+      "file": "logos/prowlarr.svg",
+      "bytes": 10420,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "prowlarr--circle",
+        "prowlarr--tile"
+      ]
+    },
+    "radarr": {
+      "file": "logos/radarr.svg",
+      "bytes": 412,
+      "scale": 1.041,
+      "background": null,
+      "variants": [
+        "radarr--circle",
+        "radarr--tile"
+      ]
+    },
+    "readeck": {
+      "file": "logos/readeck.svg",
+      "bytes": 458,
+      "scale": 1.016,
+      "background": null,
+      "variants": [
+        "readeck--circle",
+        "readeck--tile"
+      ]
+    },
+    "readmeabook": {
+      "file": "logos/readmeabook.svg",
+      "bytes": 548,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "readmeabook--circle",
+        "readmeabook--tile"
+      ]
+    },
+    "recyclarr": {
+      "file": "logos/recyclarr.svg",
+      "bytes": 1146,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "recyclarr--circle",
+        "recyclarr--tile"
+      ]
+    },
+    "sabnzbd": {
+      "file": "logos/sabnzbd.svg",
+      "bytes": 928,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "sabnzbd--circle",
+        "sabnzbd--tile"
+      ]
+    },
+    "seerr": {
+      "file": "logos/seerr.svg",
+      "bytes": 965,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "seerr--circle",
+        "seerr--tile"
+      ]
+    },
+    "sonarr": {
+      "file": "logos/sonarr.svg",
+      "bytes": 713,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "sonarr--circle",
+        "sonarr--tile"
+      ]
+    },
+    "syncthing": {
+      "file": "logos/syncthing.svg",
+      "bytes": 675,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "syncthing--circle",
+        "syncthing--tile"
+      ]
+    },
+    "telekom": {
+      "file": "logos/telekom.svg",
+      "bytes": 300,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "telekom--circle",
+        "telekom--tile"
+      ]
+    },
+    "unraid": {
+      "file": "logos/unraid.svg",
+      "bytes": 430,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "unraid--circle",
+        "unraid--tile"
+      ]
+    },
+    "victorialogs": {
+      "file": "logos/victorialogs.svg",
+      "bytes": 905,
+      "scale": 1,
+      "background": null,
+      "variants": [
+        "victorialogs--circle",
+        "victorialogs--tile"
+      ]
+    },
+    "victoriametrics-light": {
+      "file": "logos/victoriametrics-light.svg",
+      "bytes": 519,
+      "scale": 1,
+      "background": "#111827",
+      "variants": []
+    }
+  }
+}
