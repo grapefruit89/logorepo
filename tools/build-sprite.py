@@ -516,7 +516,20 @@ def copy_root_attrs(root, symbol, filename):
     for attribute in ROOT_ATTRS:
         value = root.get(attribute)
         if value is not None:
-            symbol.set(attribute, value)
+            if attribute == "style" and symbol.get("style"):
+                # Keep the dark-mode protection, append source style
+                # without duplicating its declarations.
+                extra = ";".join(
+                    part
+                    for part in value.split(";")
+                    if part.strip()
+                    and "forced-color-adjust" not in part
+                    and "color-scheme" not in part
+                )
+                if extra:
+                    symbol.set("style", symbol.get("style") + ";" + extra)
+            else:
+                symbol.set(attribute, value)
 
     for attribute in root.attrib:
         name = local_name(attribute)
@@ -608,6 +621,10 @@ def build_symbol(path, metadata=None):
         {
             "id": symbol_id,
             "viewBox": viewbox,
+            # Brand colors are fixed (#17): forced-colors mode and
+            # dark-mode recoloring must not touch them. copy_root_attrs
+            # may append a source style after this.
+            "style": "forced-color-adjust:none;color-scheme:light",
         },
     )
 
@@ -819,7 +836,11 @@ def make_variant(symbol_id, kind, metadata=None):
 
     symbol = ET.Element(
         f"{{{SVG_NS}}}symbol",
-        {"id": f"{symbol_id}--{kind}", "viewBox": "0 0 512 512"},
+        {
+            "id": f"{symbol_id}--{kind}",
+            "viewBox": "0 0 512 512",
+            "style": "forced-color-adjust:none;color-scheme:light",
+        },
     )
 
     if kind == "circle":
@@ -983,6 +1004,8 @@ def build():
                 "bytes": (LOGOS / f"{symbol_id}.svg").stat().st_size,
                 "scale": metadata.get(symbol_id, {}).get("scale", 1),
                 "background": metadata.get(symbol_id, {}).get("background"),
+                # Signal to consumers: never invert or recolor (#17).
+                "colorScheme": "fixed",
                 "variants": [
                     v for v in variant_ids if v.startswith(f"{symbol_id}--")
                 ],

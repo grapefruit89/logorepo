@@ -282,5 +282,30 @@ class ReservedSuffixTest(unittest.TestCase):
         builder.validate_filenames([Path("jellyfin.svg")])
 
 
+class DarkModeProtectionTest(unittest.TestCase):
+    def test_symbol_carries_forced_color_protection(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.svg"
+            path.write_text(
+                f'<svg xmlns="{SVG}" viewBox="0 0 512 512"'
+                ' style="flex:none">'
+                '<path d="M0 0h512v512H0z"/></svg>',
+                encoding="utf-8",
+            )
+            symbol = builder.build_symbol(path)
+            style = symbol.get("style")
+            self.assertIn("forced-color-adjust:none", style)
+            self.assertIn("color-scheme:light", style)
+            self.assertIn("flex:none", style)
+
+    def test_variant_carries_forced_color_protection(self):
+        symbol = builder.make_variant("jellyfin", "tile")
+        self.assertIn(
+            "forced-color-adjust:none", symbol.get("style")
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
