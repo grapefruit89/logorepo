@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1236 1236">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g transform="translate(0 0) scale(0.414239)">
   <defs>
     <linearGradient id="a" x1="0" x2="0" y1="0" y2="1">
       <stop offset=".3" stop-color="#cd9d49"/>
@@ -12,4 +12,4 @@
     <path fill-rule="evenodd" d="M402 442a44 44 0 0 1 44-44h43a44 44 0 0 1 44 44v484a44 44 0 0 1-44 44h-43a44 44 0 0 1-44-44zm16 73v10h99v-10zm134-73a44 44 0 0 1 44-44h43a44 44 0 0 1 44 44v484a44 44 0 0 1-44 44h-43a44 44 0 0 1-44-44zm16 73v10h99v-10zm134-73a44 44 0 0 1 44-44h43a44 44 0 0 1 44 44v484a44 44 0 0 1-44 44h-43a44 44 0 0 1-44-44zm16 73v10h99v-10z"/>
     <rect width="645" height="65" x="295" y="985" rx="32.5"/>
   </g>
-</svg>
+</g></svg>

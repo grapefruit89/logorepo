@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g transform="translate(0 0) scale(6.095238)">
   <linearGradient id="a" x1="-5" x2="49" y1="57" y2="3" gradientUnits="userSpaceOnUse">
     <stop stop-color="#e32929"/>
     <stop offset="1" stop-color="#ff8d30"/>
   </linearGradient>
   <path stroke="url(#a)" stroke-width="4" d="M2 29v26m10-9v16m10-5v10m10-21v16m10-33v26m10-33v16m10-21v10m10-5v16m10-9v26"/>
-</svg>
+</g></svg>

@@ -173,5 +173,37 @@ class ExpandUseTest(unittest.TestCase):
         )
 
 
+class CanonicalCanvasTest(unittest.TestCase):
+    def build(self, markup):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.svg"
+            path.write_text(markup, encoding="utf-8")
+            return builder.build_symbol(path)
+
+    def test_canonical_viewbox_accepted(self):
+        symbol = self.build(
+            f'<svg xmlns="{SVG}" viewBox="0 0 512 512">'
+            '<path d="M0 0h512v512H0z"/></svg>'
+        )
+        self.assertEqual(symbol.get("viewBox"), "0 0 512 512")
+
+    def test_missing_viewbox_rejected(self):
+        # Without a viewBox the logo would not scale in the sprite.
+        with self.assertRaises(ValueError):
+            self.build(
+                f'<svg xmlns="{SVG}" width="24" height="24">'
+                '<path d="M0 0h24v24H0z"/></svg>'
+            )
+
+    def test_foreign_viewbox_rejected_with_instructions(self):
+        with self.assertRaisesRegex(ValueError, "normalize-logo"):
+            self.build(
+                f'<svg xmlns="{SVG}" viewBox="0 0 24 24">'
+                '<path d="M0 0h24v24H0z"/></svg>'
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

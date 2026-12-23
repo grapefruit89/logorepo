@@ -16,7 +16,6 @@ ET.register_namespace("", SVG_NS)
 
 URL_REF_RE = re.compile(r"url\(#([^)]+)\)")
 HASH_REF_RE = re.compile(r"^#(.+)$")
-_LENGTH_RE = re.compile(r"^(\d+(?:\.\d+)?|\.\d+)(px|pt)?$")
 PAINT_TAGS = {
     "linearGradient",
     "radialGradient",
@@ -30,14 +29,6 @@ PAINT_TAGS = {
 
 def local_name(tag):
     return tag.rsplit("}", 1)[-1]
-
-
-def parse_length(value):
-    """Return the numeric portion of an absolute SVG length, or None."""
-    if not value:
-        return None
-    match = _LENGTH_RE.fullmatch(value.strip())
-    return match.group(1) if match else None
 
 
 def make_id(filename):
@@ -537,16 +528,16 @@ def build_symbol(path):
 
     viewbox = root.get("viewBox")
 
-    if not viewbox:
-        w = parse_length(root.get("width"))
-        h = parse_length(root.get("height"))
-
-        if w and h:
-            viewbox = f"0 0 {w} {h}"
-        else:
-            raise ValueError(
-                f"{path.name}: kein nutzbarer viewBox und keine absoluten width/height"
-            )
+    # Canonical canvas for every logo. Without a viewBox an SVG does
+    # not scale (1 unit = 1 px: clipped or tiny in the corner), and
+    # mixed viewBoxes make variants and optical sizing uncomputable.
+    # tools/normalize-logo.py maps any source onto the canvas.
+    if viewbox != "0 0 512 512":
+        raise ValueError(
+            f"{path.name}: viewBox muss '0 0 512 512' sein "
+            f"(ist: {viewbox!r}). Bitte normalisieren: "
+            f"python3 tools/normalize-logo.py logos/{path.name}"
+        )
 
     modernize_xlink(root)
     expand_use_elements(root)
