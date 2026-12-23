@@ -313,9 +313,12 @@ def expand_use_elements(root):
                     continue
 
                 if name == "transform":
+                    # Transform lists apply outermost first: the <use>
+                    # transform wraps the target's own transform.
+                    # Reversed, nixos (matrix + rotate uses) tore apart.
                     replacement.set(
                         "transform",
-                        combine_transform(replacement.get("transform"), value),
+                        combine_transform(value, replacement.get("transform")),
                     )
                     continue
 

@@ -155,5 +155,23 @@ class ValidateContentTest(unittest.TestCase):
             )
 
 
+class ExpandUseTest(unittest.TestCase):
+    def test_use_transform_wraps_target_transform(self):
+        # Regression: nixos tore apart in the sprite because the
+        # combined transform list was in the wrong order.
+        root = parse(
+            f'<svg xmlns="{SVG}" viewBox="-40 -40 80 80">'
+            '<defs><path id="a" d="M0 0h10v10H0z"'
+            ' transform="matrix(1 0 .5 .866 0 0)"/></defs>'
+            '<use href="#a" transform="rotate(120)"/></svg>'
+        )
+        builder.expand_use_elements(root)
+        path = root.find(f"{{{SVG}}}path")
+        self.assertEqual(
+            path.get("transform"),
+            "rotate(120) matrix(1 0 .5 .866 0 0)",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
